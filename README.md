@@ -3,6 +3,8 @@
 复刻抖音【Tan 谭】《使用 DeepSeek harness 做了〈光伏组件无人自动化制造车间〉3D 产线可视化网页》的交互式数字孪生页面。
 纯前端单页，Three.js 实时渲染，无需后端。
 
+![PHOTON //TWIN](media/still_ui.png)
+
 ## 打开方式
 
 - **直接双击** `dist/photon-twin.html`（单文件版，709 KB，离线可用，推荐分享）
