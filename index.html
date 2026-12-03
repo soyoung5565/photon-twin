@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>光伏组件无人自动化制造车间 · PHOTON //TWIN</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="stylesheet" href="./css/hud.css" />
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="vignette"></div>
+<div id="grain"></div>
+
+<div id="app">
+  <!-- ======================= 顶部 ======================= -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark">
+        <svg viewBox="0 0 40 40" fill="none">
+          <defs>
+            <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#7fe6ff" />
+              <stop offset="1" stop-color="#2f7dff" />
+            </linearGradient>
+          </defs>
+          <path d="M20 2.6 35.2 11.3v17.4L20 37.4 4.8 28.7V11.3z" stroke="url(#lg)" stroke-width="1.4" opacity=".95" />
+          <path d="M20 9.4 29.3 14.7v10.6L20 30.6l-9.3-5.3V14.7z" stroke="#4fd6ff" stroke-width=".8" opacity=".55" />
+          <circle cx="20" cy="20" r="3.1" fill="#7fe6ff" />
+          <path d="M20 20 32 13M20 20 8 27M20 20v12" stroke="#4fd6ff" stroke-width=".7" opacity=".65" />
+        </svg>
+      </div>
+      <div>
+        <h1>PHOTON <b>//</b>TWIN</h1>
+        <p>光伏组件无人自动化制造车间 · DIGITAL TWIN</p>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><span class="k">OEE 综合效率</span><span class="v" id="kpiOee">94.7%</span></div>
+      <div class="kpi hi"><span class="k">今日产量</span><span class="v" id="kpiOut">12,734</span></div>
+      <div class="kpi"><span class="k">无尘室等级</span><span class="v">ISO 7</span></div>
+      <div class="kpi"><span class="k">产线节拍</span><span class="v"><span id="kpiTakt">18.5</span><small>s/片</small></span></div>
+    </div>
+
+    <div class="topright">
+      <div class="status-pill run" id="lineStatus"><i></i>运行中 <em>RUNNING</em></div>
+      <div class="clock"><b id="kpiClock">2026-11-25 04:05:14</b>今日运行 06:42:18</div>
+      <button class="btn-guide" id="btnGuide">操作指引</button>
+    </div>
+  </header>
+
+  <!-- ======================= 副信息条 ======================= -->
+  <div class="subbar">
+    <div class="l">
+      <span>左键旋转</span><span>右键平移</span><span>滚轮缩放</span><span>单击设备 查看详情</span>
+    </div>
+    <div class="r">
+      <span class="cam-badge auto" id="camBadge">巡航中 AUTO</span>
+      <span class="sync">DATA SYNC ACTIVE</span>
+      <span>CLICK EQUIPMENT TO EXPLORE</span>
+    </div>
+  </div>
+
+  <!-- ======================= 左侧工具条 ======================= -->
+  <nav class="rail">
+    <button title="总览视角" class="on">▤</button>
+    <button title="工序图层">▦</button>
+    <button title="设备结构">◈</button>
+    <button title="数据面板">⌁</button>
+    <button title="全屏" onclick="document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()">⛶</button>
+  </nav>
+
+  <!-- ======================= 工序清单 ======================= -->
+  <section class="panel left">
+    <div class="p-head">
+      <span class="ttl">工序清单</span><span class="en">PROCESS ROUTE</span><span class="cnt">5 STEPS</span>
+    </div>
+    <ul id="stepList"></ul>
+    <div class="p-sub">辅助单元 <span>AUXILIARY UNITS</span></div>
+    <div class="aux">
+      <div class="row"><i></i>六轴机器人<span>ROBOT-02</span></div>
+      <div class="row"><i></i>AGV 运输车<span>AGV-03</span></div>
+      <div class="row"><i></i>在线缓存线<span>BUFFER-01</span></div>
+    </div>
+  </section>
+
+  <!-- ======================= 设备详情 ======================= -->
+  <section class="panel right">
+    <div class="p-head">
+      <span class="ttl">设备详情</span><span class="en">EQUIPMENT / INSPECTION</span><span class="live">LIVE</span>
+    </div>
+    <div class="eq-id"><span id="eqId">ST-01 / CELL</span><span class="pill" id="eqState">运行中 RUNNING</span></div>
+    <h2 id="eqName">自动串焊机</h2>
+    <div id="eqEn">STRING SOLDERING MACHINE</div>
+    <p id="eqDesc"></p>
+    <div id="eqMetrics"></div>
+    <div class="p-sub">模块结构 <span>MODULE STRUCTURE</span></div>
+    <div id="eqParts"></div>
+    <div id="logList"></div>
+  </section>
+
+  <!-- ======================= 底部控制条 ======================= -->
+  <footer class="bottombar">
+    <button class="btn primary" id="btnRun"><i class="ico pause"></i>暂停运行</button>
+    <div class="sep"></div>
+    <button class="btn" id="btnRec"><i class="ico rec"></i>巡检录屏</button>
+    <button class="btn" id="btnHide">隐藏 UI</button>
+    <button class="btn" id="btnDots">点阵视效</button>
+    <button class="btn" id="btnXray">X 光透视</button>
+    <button class="btn" id="btnRemove">拆除设备</button>
+    <button class="btn" id="btnScan">一键探测</button>
+    <button class="btn" id="btnReset">重置场景</button>
+    <button class="btn" id="btnCam">视角复位</button>
+
+    <div class="legend">
+      <span><i class="r"></i>运行中</span>
+      <span><i class="s"></i>待机</span>
+      <span><i class="i2"></i>待检</span>
+      <span><i class="f"></i>故障</span>
+      <span class="mini" id="legendMeta">LINE-01 · 182/210</span>
+    </div>
+  </footer>
+
+  <div id="labels"></div>
+</div>
+
+<div id="hoverTip"></div>
+<div id="toast"></div>
+
+<!-- ======================= 操作指引 ======================= -->
+<div id="guide">
+  <div class="guide-card">
+    <h3>数字孪生车间 · 操作指引</h3>
+    <div class="sub">PHOTON //TWIN  ·  OPERATION GUIDE</div>
+    <dl>
+      <dt>左键拖动</dt><dd>环绕旋转视角</dd>
+      <dt>右键拖动</dt><dd>平移观察中心</dd>
+      <dt>滚轮</dt><dd>推拉镜头（近看设备细节）</dd>
+      <dt>单击设备</dt><dd>锁定工位并打开设备详情 / 模块结构</dd>
+      <dt>← / →</dt><dd>切换上一道 / 下一道工序</dd>
+      <dt>Space</dt><dd>启动 / 暂停产线</dd>
+      <dt>H</dt><dd>隐藏 / 恢复 HUD 界面</dd>
+      <dt>R</dt><dd>视角复位并恢复自动巡航</dd>
+    </dl>
+    <button id="guideClose">进入数字孪生车间</button>
+  </div>
+</div>
+
+<!-- ======================= 载入 ======================= -->
+<div id="loading">
+  <div class="load-inner">
+    <div class="mark">
+      <svg viewBox="0 0 40 40" fill="none">
+        <path d="M20 2.6 35.2 11.3v17.4L20 37.4 4.8 28.7V11.3z" stroke="#4fd6ff" stroke-width="1.2" />
+        <path d="M20 9.4 29.3 14.7v10.6L20 30.6l-9.3-5.3V14.7z" stroke="#2f7dff" stroke-width=".9" />
+        <circle cx="20" cy="20" r="2.6" fill="#7fe6ff" />
+      </svg>
+    </div>
+    <h2>PHOTON //TWIN</h2>
+    <p>光伏组件无人自动化制造车间 · DIGITAL TWIN</p>
+    <div class="load-bar"><i></i></div>
+    <div class="stat">正在构建 5 道工序数字孪生体 · MESH SYNC</div>
+  </div>
+</div>
+
+<script src="./vendor/three.min.js"></script>
+<script src="./js/scene.js"></script>
+<script src="./js/machines.js"></script>
+<script src="./js/app.js"></script>
+</body>
+</html>
